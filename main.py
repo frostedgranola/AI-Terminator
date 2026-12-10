@@ -1,13 +1,21 @@
-from enviroment import CITY_MAP   # this grabs the map from the other file so i dont have to paste the whole thing in here again
+import tkinter as tk
+from enviroment import CITY_MAP
+from display import CELL_SIZE, draw_city
 
 print("AI Terminator simulation starting...")
 
+window = tk.Tk()
+window.title("AI Terminator")
 
-# goes thru the map one line at a time and prints it so you can acctually see the city
-for map_rww in CITY_MAP:
-    print(map_rww)
-    #print(map_rww[0])
+# how many squares there are times how big one square is so the window comes out the right size
+# like if you have 10 tiles and each one is 16 wide then you need 160 of space its just that
+map_width = len(CITY_MAP[0]) * CELL_SIZE
+map_height = len(CITY_MAP)*CELL_SIZE
+
+canvas = tk.Canvas(window, width=map_width, height=map_height)
+canvas.pack()  # packs it so we can see the window
 
 
-print("Rows:", len(CITY_MAP))
-print("Columns:",  len(CITY_MAP[0]))  # only need to mesure the first line cos they are all the same length
+draw_city(canvas)
+
+window.mainloop()
