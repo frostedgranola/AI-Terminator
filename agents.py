@@ -164,6 +164,8 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self):
         super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")
+        self.energy = 100
+        self.sprint_distance = 15
 
     def decide(self, john, t800):
         if self.health <= 0:
@@ -204,7 +206,20 @@ class T1000(Agent):
                 self.move(0, 1)
 
     def chase(self, target):
-        self.state = "PURSUE"
-        self.move_towards(target)
+        # if john is close and we arent too tired then sprint which just means take 2 steps insted of 1
+        if self.distance_to(target) <= self.sprint_distance and self.energy >= 10:
+            self.state = "SPRINT"
+            self.energy = self.energy - 10
+            self.move_towards(target)
+
+            if self.distance_to(target) >1:
+                self.move_towards(target)
+
+        else:
+            self.state = "PURSUE"
+            # get a bit of energy back 
+            self.energy = min(self.energy + 5, 100)
+            self.move_towards(target)
+    
 
 #--------------------------------------------------------------------------------------------------------------

@@ -19,6 +19,7 @@ t800.show_status()
 t1000.show_status()
 
 
+
 window = tk.Tk()
 window.title("AI Terminator")
 
@@ -52,6 +53,7 @@ def run_step():
     john.show_status()
     t800.show_status()
     t1000.show_status()
+    print("T-1000 energy:", t1000.energy)
 
     # rub out all the old charcters and draw them again in the new place
     canvas.delete("agents")
