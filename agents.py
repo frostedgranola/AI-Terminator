@@ -56,6 +56,7 @@ class John(Agent):
     def __init__(self):
         super().__init__("John", 1, 1, "yellow", 100, "WANDER")
         self.danger_distance = 10
+        self.previous_square = None 
 
     def decide(self, threat):
         # if the bad guy is 10 steps away or less then john b lines it and runs
@@ -72,6 +73,8 @@ class John(Agent):
 
         # cant walk there so give it a rubish score so it never gets picked
         if not is_walkable(new_row, new_col):
+            return -1
+        if (new_row, new_col) == self.previous_square:
             return -1
 
         return abs(new_row - threat.row) + abs(new_col - threat.column)
@@ -95,6 +98,7 @@ class John(Agent):
 
         if best <= self.distance_to(threat):
             return
+        self.previous_square = (self.row, self.column)
 
         if best == up:
             self.move(-1, 0)
