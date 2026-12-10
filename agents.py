@@ -49,6 +49,16 @@ class Agent:
         row_distance = abs(self.row - other.row)
         column_distance = abs(self.column - other.column)
         return row_distance + column_distance
+
+    def move_towards(self, target):
+        path = find_path((self.row, self.column), (target.row, target.column))
+
+        # the path is a list of every square we need to walk on to get there but we only want the frist one
+        if len(path) > 0:
+            nextSquare = path[0]
+            self.row = nextSquare[0]
+
+            self.column = nextSquare[1]
     
     def attack(self, target, damage):
         # target.health - damage
@@ -122,47 +132,75 @@ class John(Agent):
 class T800(Agent):
     def __init__(self):
         super().__init__("T-800", 1, 37, "deepskyblue", 200, "FIND_JOHN")
+        self.threat_distance = 12
+
+    def decide(self, john, t1000):
+        if self.health <= 0:
+            self.state = "DESTROYED"
+            return
+
+        # this is like a bodygard if the bad guy gets near john then go and get in his way
+        # and if not then just go find john and stand near him
+        if t1000.distance_to(john) <= self.threat_distance:
+            self.state = "INTERCEPT"
+            if self.distance_to(t1000) > 1:
+                self.move_towards(t1000)
+        elif self.distance_to(john) >3:
+            self.state = "FIND_JOHN"
+            self.move_towards(john)
+        else:
+            self.state = "GUARD"
+
+        if self.distance_to(t1000) <= 1:
+            self.state = "ATTACK"
+            self.attack(t1000, 25)
 
 
 #--------------------------------------------------------------------------------------------------------------
 class T1000(Agent):
     def __init__(self):
-        super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")  # bad guy so he gets the most health
+        super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")
 
-    def decide(self, target):
-        if self.distance_to(target) > 1:
-            self.chase(target)
+    def decide(self, john, t800):
+        if self.health <= 0:
+            self.state = "DESTROYED"
+            return   
+
+        if self.distance_to(t800) <= 1 and t800.health > 0:
+            self.state = "FIGHT_T800"
+            self.attack(t800, 20)
+            return
+
+        if self.distance_to(john) > 1:
+            self.chase(john)
 
         # i didnt use else here on purpose becuase after he moves he might be close enough to hit so we have to check agian
-        if self.distance_to(target) <=1:
+        if self.distance_to(john) <=1:
             self.state = "ATTACK"
-            self.attack(target, 20)
+            self.attack(john, 20)
 
-
-
+    # old way of chasing he kept getting stuck on walls
     def chase_greedy(self, target):
         self.state = "PURSUE"
         row_distance = abs(self.row - target.row)
         colum_distance = abs(self.column - target.column)
         # print("chasing", row_distance, colum_distance)
-        
+
+        # so here we check which way we are furthest away from the target and we go that way first
         if row_distance > colum_distance:
             if target.row < self.row:
-                self.move(-1, 0)
+                self.move(-1, 0)   # minus 1 means go up cos row 0 is at the top
             else:
-                self.move(1, 0)
+                self.move(1,0)
         else:
+
             if target.column < self.column:
                 self.move(0, -1)
             elif target.column > self.column:
-                self.move(0, 1)    
+                self.move(0, 1)
 
     def chase(self, target):
         self.state = "PURSUE"
-        path = find_path((self.row, self.column), (target.row, target.column))
+        self.move_towards(target)
 
-        # only move if there is acually a path 
-        if len(path) > 0:
-            nextSquare = path[0]
-            self.row = nextSquare[0]
-            self.column =  nextSquare[1]
+#--------------------------------------------------------------------------------------------------------------

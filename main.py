@@ -40,12 +40,16 @@ def run_step():
         pass
 
     john.decide(t1000)
-    t800.move_randomly()
+    t800.decide(john, t1000)
+    #t800.move_randomly()
     # t1000.chase(john)
-    t1000.decide(john)
+    t1000.decide(john,t800)
 
 
-    print("Step:", step, "| John:", john.state, john.row, john.column, "| T-1000:", t1000.state, t1000.row, t1000.column,"| distance:", t1000.distance_to(john), "| John's health:", john.health)
+    print("Step:", step)
+    john.show_status()
+    t800.show_status()
+    t1000.show_status()
 
     # rub out all the old charcters and draw them again in the new place
     canvas.delete("agents")
@@ -53,7 +57,7 @@ def run_step():
     draw_agent(canvas,t800)
     draw_agent(canvas, t1000)
 
-    resault = get_result(john, step)
+    resault = get_result(john, t1000, step)
 
     # if nobody has won yet set a timer to do it all again and if somebody has then we just dont set the timer so it stops by itself
     if resault == "RUNNING":
