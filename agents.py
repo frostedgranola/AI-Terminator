@@ -42,6 +42,14 @@ class Agent:
             self.move(0, 1)
         else:
             pass  # shouldnt ever get here but just incase to avoid eror
+    
+    # work out how far john is
+    def distance_to(self, other):
+        row_distance = abs(self.row - other.row)
+        column_distance = abs(self.column - other.column)
+        return row_distance + column_distance
+
+
 
 # john is an agent but with the form allready filled in
 # the super thing just means go and run the init from the Agent one up there and give it all this stuff
@@ -58,3 +66,22 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self):
         super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")  # bad guy so he gets the most health
+
+    def chase(self, target):
+        self.state = "PURSUE"
+        row_distance = abs(self.row - target.row)
+        colum_distance = abs(self.column - target.column)
+        # print("chasing", row_distance, colum_distance)
+        
+        if row_distance > colum_distance:
+            if target.row < self.row:
+                self.move(-1, 0)
+            else:
+                self.move(1, 0)
+        else:
+            if target.column < self.column:
+                self.move(0, -1)
+            elif target.column > self.column:
+                self.move(0, 1)    
+
+    

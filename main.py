@@ -28,24 +28,33 @@ canvas.pack()  # if you forget this bit nothing shows up and you sit there wonde
 
 # city has to go first or it gets painted over the top of everyone and they dissapear
 draw_city(canvas)
+step = 0
 
 
 def run_step():
+    global step
+    step = step + 1   
+
+   
+    if step < 0:
+        pass
+
     john.move_randomly()
     t800.move_randomly()
-    t1000.move_randomly()
-    #john.show_status()
+    t1000.chase(john)
 
-    # its like a flip book you rub out the old circles and draw them agian in the new place and it looks like they are walking
+
+    print("Step:", step, "| T-1000 at:", t1000.row, t1000.column, "| distance to John:", t1000.distance_to(john))
+
+    # rub out all the old charcters and draw them again in the new place
     canvas.delete("agents")
     draw_agent(canvas, john)
-    draw_agent(canvas, t800)
+    draw_agent(canvas,t800)
     draw_agent(canvas, t1000)
+    #wait 200 milis and repeat
+    window.after(200, run_step)  
 
-    # repeat every 200 milis foreverrrr
-    window.after(200, run_step)
 
 run_step()
-
-
 window.mainloop()
+
