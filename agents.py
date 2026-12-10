@@ -49,6 +49,16 @@ class Agent:
         row_distance = abs(self.row - other.row)
         column_distance = abs(self.column - other.column)
         return row_distance + column_distance
+    
+    def attack(self, target, damage):
+        # target.health - damage
+        target.health = target.health - damage
+
+        
+        if target.health < 0:
+            target.health = 0
+
+        print(self.name, "hits", target.name, "for", damage,"| health left:", target.health)
 
 
 #--------------------------------------------------------------------------------------------------------------
@@ -118,6 +128,17 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self):
         super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")  # bad guy so he gets the most health
+
+    def decide(self, target):
+        if self.distance_to(target) > 1:
+            self.chase(target)
+
+        # i didnt use else here on purpose becuase after he moves he might be close enough to hit so we have to check agian
+        if self.distance_to(target) <=1:
+            self.state = "ATTACK"
+            self.attack(target, 20)
+
+
 
     def chase_greedy(self, target):
         self.state = "PURSUE"

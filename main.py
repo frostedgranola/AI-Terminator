@@ -1,5 +1,6 @@
 import tkinter as tk
 from enviroment import CITY_MAP
+from simulation import get_result
 from display import CELL_SIZE, draw_city, draw_agent
 from agents import John, T800, T1000
 
@@ -35,26 +36,31 @@ def run_step():
     global step
     step = step + 1   
 
-   
     if step < 0:
         pass
 
     john.decide(t1000)
     t800.move_randomly()
-    t1000.chase(john)
+    # t1000.chase(john)
+    t1000.decide(john)
 
-    #print out the steps for testing so we can track if anything goes wrong
-    print("Step:", step, "| John:", john.state, john.row, john.column, "| T-1000:", t1000.state, t1000.row, t1000.column, "| distance:", t1000.distance_to(john))
-    
+
+    print("Step:", step, "| John:", john.state, john.row, john.column, "| T-1000:", t1000.state, t1000.row, t1000.column,"| distance:", t1000.distance_to(john), "| John's health:", john.health)
+
     # rub out all the old charcters and draw them again in the new place
     canvas.delete("agents")
     draw_agent(canvas, john)
     draw_agent(canvas,t800)
     draw_agent(canvas, t1000)
-    #wait 200 milis and repeat
-    window.after(200, run_step)  
 
+    resault = get_result(john, step)
+
+    # if nobody has won yet set a timer to do it all again and if somebody has then we just dont set the timer so it stops by itself
+    if resault == "RUNNING":
+        window.after(200, run_step)
+    else:
+        print("Finished at step", step, "-", resault)
+        window.title("AI Terminator - " + resault)
 
 run_step()
 window.mainloop()
-
