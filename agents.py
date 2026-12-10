@@ -12,18 +12,34 @@ class Agent:
         self.column = column
         self.colour = colour
         self.health = health
-        self.state = state   
+        self.state = state
+        self.others = []
 
     def show_status(self):
         print(self.name, "| row:", self.row, "| column:", self.column, "| health:", self.health, "| state:", self.state)
+   
+   
+   
+    def is_free(self, row, column):
+        if not is_walkable(row, column):
+            return False
 
+        # go thru everybody else and see if they are already stood there its like checking if a seat is taken befor you sit down
+        for other in self.others:
+            if other.row == row and other.column==column:
+                return False
+
+
+        return True
+
+        return True
     def move(self, row_change, column_change):
         # work out where you would end up but dont actually go there yet
         next_row = self.row + row_change
         next_column = self.column + column_change
 
         # its like looking before you cross the road if its fine then you go and if not you just stay where you are
-        if is_walkable(next_row, next_column):
+        if self.is_free(next_column, next_row):
             self.row = next_row
             self.column = next_column
 
@@ -55,14 +71,21 @@ class Agent:
         self.go_to(target.row, target.column)   # just go to whereever they are stood
 
     def go_to(self, row, column):
-        path = find_path((self.row, self.column), (row, column))
+        # make a list of all the squares that people are stood on so we know where we cant go
+        blocked = []
+        for other in self.others:
+            blocked.append((other.row,other.column))
+
+        path = find_path((self.row, self.column), (row, column), blocked)
 
         # the path is a list of every square we need to walk on to get there but we only want the frist one
         if len(path) > 0:
             nextSquare = path[0]
-            self.row = nextSquare[0]
 
-            self.column = nextSquare[1]    
+            if self.is_free(nextSquare[0], nextSquare[1]):   # dubble check nobody is there
+                self.row = nextSquare[0]
+
+                self.column = nextSquare[1]    
     
     def attack(self, target, damage):
         # target.health - damage
@@ -96,7 +119,7 @@ class John(Agent):
         new_col = self.column + column_change
 
         # cant walk there so give it a rubish score so it never gets picked
-        if not is_walkable(new_row, new_col):
+        if not self.is_free(new_row, new_col):
             return -1
         if (new_row, new_col) == self.previous_square:
             return -1

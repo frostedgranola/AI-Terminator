@@ -45,5 +45,9 @@ def place_agents(john, t800, t1000):
 
 
     place_randomly(t1000)
-    while t1000.distance_to(john) <  20:
+    while t1000.distance_to(john) < 20 or t1000.distance_to(t800) < 10:
         place_randomly(t1000)
+
+    john.others = [t800, t1000]
+    t800.others = [john, t1000]
+    t1000.others = [john, t800]
