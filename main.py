@@ -28,9 +28,24 @@ canvas.pack()  # if you forget this bit nothing shows up and you sit there wonde
 
 # city has to go first or it gets painted over the top of everyone and they dissapear
 draw_city(canvas)
-draw_agent(canvas, john)
-draw_agent(canvas, t800)
-draw_agent(canvas,t1000)
 
-# this keeps the window open and it has to go last becuase anything under it doesnt run untill you close the window
+
+def run_step():
+    john.move_randomly()
+    t800.move_randomly()
+    t1000.move_randomly()
+    #john.show_status()
+
+    # its like a flip book you rub out the old circles and draw them agian in the new place and it looks like they are walking
+    canvas.delete("agents")
+    draw_agent(canvas, john)
+    draw_agent(canvas, t800)
+    draw_agent(canvas, t1000)
+
+    # repeat every 200 milis foreverrrr
+    window.after(200, run_step)
+
+run_step()
+
+
 window.mainloop()

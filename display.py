@@ -51,4 +51,4 @@ def draw_agent(canvas, agent):
     right = left + CELL_SIZE
     bottom = top + CELL_SIZE
 
-    canvas.create_oval(left, top, right, bottom, fill=agent.colour)
+    canvas.create_oval(left, top, right, bottom, fill=agent.colour, tags="agents")
