@@ -39,13 +39,13 @@ def run_step():
     if step < 0:
         pass
 
-    john.move_randomly()
+    john.decide(t1000)
     t800.move_randomly()
     t1000.chase(john)
 
-
-    print("Step:", step, "| T-1000 at:", t1000.row, t1000.column, "| distance to John:", t1000.distance_to(john))
-
+    #print out the steps for testing so we can track if anything goes wrong
+    print("Step:", step, "| John:", john.state, john.row, john.column, "| T-1000:", t1000.state, t1000.row, t1000.column, "| distance:", t1000.distance_to(john))
+    
     # rub out all the old charcters and draw them again in the new place
     canvas.delete("agents")
     draw_agent(canvas, john)

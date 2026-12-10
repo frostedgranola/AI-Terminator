@@ -1,3 +1,4 @@
+from pathfinding import find_path
 import random
 from enviroment import is_walkable
 
@@ -50,24 +51,71 @@ class Agent:
         return row_distance + column_distance
 
 
-
-# john is an agent but with the form allready filled in
-# the super thing just means go and run the init from the Agent one up there and give it all this stuff
+#--------------------------------------------------------------------------------------------------------------
 class John(Agent):
     def __init__(self):
         super().__init__("John", 1, 1, "yellow", 100, "WANDER")
+        self.danger_distance = 10
 
+    def decide(self, threat):
+        # if the bad guy is 10 steps away or less then john b lines it and runs
+        if self.distance_to(threat) <= self.danger_distance:
+            self.state = "FLEE"
+            self.flee(threat)
+        else:
+            self.state = "WANDER"
+            self.move_randomly()
+
+    def score_move(self, row_change, column_change, threat):
+        new_row = self.row + row_change
+        new_col = self.column + column_change
+
+        # cant walk there so give it a rubish score so it never gets picked
+        if not is_walkable(new_row, new_col):
+            return -1
+
+        return abs(new_row - threat.row) + abs(new_col - threat.column)
+
+
+    def flee(self, threat):
+        #essieantly act out a step in every direction and the 
+        #further the new position is form the terminator
+        #the higher the score that position gets#
+        #ultimatly the position with the highest score is picked
+        up = self.score_move(-1, 0, threat)
+        down = self.score_move(1, 0, threat)
+        left  = self.score_move(0, -1, threat)
+        right = self.score_move(0, 1, threat)
+        best = max(up, down, left, right)
+#
+        # if up > down:
+        #     self.move(-1, 0)
+        # else:
+        #     self.move(1, 0)
+
+        if best <= self.distance_to(threat):
+            return
+
+        if best == up:
+            self.move(-1, 0)
+        elif best == down:
+            self.move(1, 0)
+        elif best == left:
+            self.move(0,-1)
+        else:
+            self.move(0, 1)
+#--------------------------------------------------------------------------------------------------------------
 class T800(Agent):
     def __init__(self):
         super().__init__("T-800", 1, 37, "deepskyblue", 200, "FIND_JOHN")
 
 
-
+#--------------------------------------------------------------------------------------------------------------
 class T1000(Agent):
     def __init__(self):
         super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")  # bad guy so he gets the most health
 
-    def chase(self, target):
+    def chase_greedy(self, target):
         self.state = "PURSUE"
         row_distance = abs(self.row - target.row)
         colum_distance = abs(self.column - target.column)
@@ -84,4 +132,12 @@ class T1000(Agent):
             elif target.column > self.column:
                 self.move(0, 1)    
 
-    
+    def chase(self, target):
+        self.state = "PURSUE"
+        path = find_path((self.row, self.column), (target.row, target.column))
+
+        # only move if there is acually a path 
+        if len(path) > 0:
+            nextSquare = path[0]
+            self.row = nextSquare[0]
+            self.column =  nextSquare[1]
