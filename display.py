@@ -36,3 +36,19 @@ def draw_city(canvas):
 
             #canvas.create_rectangle(left_side, top, CELL_SIZE, CELL_SIZE, fill=sqaure_colour)
             canvas.create_rectangle(left_side, top, rightSide, bottom, fill=sqaure_colour, outline="gray20")
+
+
+
+
+
+
+# same idea as the squares but its a circle this time
+# you still give it corners even tho circles dont have any it just draws the bigest circle that fits in the box
+
+def draw_agent(canvas, agent):
+    left = agent.column * CELL_SIZE
+    top = agent.row * CELL_SIZE
+    right = left + CELL_SIZE
+    bottom = top + CELL_SIZE
+
+    canvas.create_oval(left, top, right, bottom, fill=agent.colour)
