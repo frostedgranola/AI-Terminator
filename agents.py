@@ -189,6 +189,9 @@ class T1000(Agent):
         super().__init__("T-1000", 37, 1, "white", 250, "SEARCH")
         self.energy = 100
         self.sprint_distance = 15
+        self.vision_distance = 20
+        self.last_seen = None
+        self.search_square = None
 
     def decide(self, john, t800):
         if self.health <= 0:
@@ -200,13 +203,47 @@ class T1000(Agent):
             self.attack(t800, 20)
             return
 
-        if self.distance_to(john) > 1:
-            self.chase(john)
+        # if he can see john go after him and if he cant then go look where he last saw him and if theres nothing there just wander about looking
+        if self.distance_to(john) <= self.vision_distance:
+            self.last_seen = (john.row, john.column)
+            self.search_square = None
+            if self.distance_to(john) > 1:
+                self.chase(john)
+        elif self.last_seen is not None:
+            self.investigate()
+        else:
+            # self.chase(john)
+            self.search()
 
         # i didnt use else here on purpose becuase after he moves he might be close enough to hit so we have to check agian
         if self.distance_to(john) <=1:
             self.state = "ATTACK"
             self.attack(john, 20)
+
+    def is_near(self, square):
+        return abs(self.row - square[0]) + abs(self.column - square[1]) <= 1
+
+    def investigate(self):
+        self.state = "INVESTIGATE"
+        self.energy = min(self.energy + 5, 100)
+        self.go_to(self.last_seen[0],self.last_seen[1])
+
+        if self.is_near(self.last_seen):
+            self.last_seen = None
+
+
+    def search(self):
+        self.state = "SEARCH"
+        self.energy = min(self.energy + 5, 100)
+
+        # pick a random place to go look and keep picking if its inside a wall
+        while self.search_square is None or not is_walkable(self.search_square[0], self.search_square[1]):
+            self.search_square = (random.randint(0, 38), random.randint(0, 38))
+
+        self.go_to(self.search_square[0], self.search_square[1])
+
+        if self.is_near(self.search_square):
+            self.search_square =  None
 
     # old way of chasing he kept getting stuck on walls
     def chase_greedy(self, target):
