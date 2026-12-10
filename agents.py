@@ -1,5 +1,6 @@
 from pathfinding import find_path
 import random
+from enviroment import is_walkable, SAFE_ROW, SAFE_COLUMN
 from enviroment import is_walkable
 
 # this is like a blank form that every charcter has to fill in
@@ -51,14 +52,17 @@ class Agent:
         return row_distance + column_distance
 
     def move_towards(self, target):
-        path = find_path((self.row, self.column), (target.row, target.column))
+        self.go_to(target.row, target.column)   # just go to whereever they are stood
+
+    def go_to(self, row, column):
+        path = find_path((self.row, self.column), (row, column))
 
         # the path is a list of every square we need to walk on to get there but we only want the frist one
         if len(path) > 0:
             nextSquare = path[0]
             self.row = nextSquare[0]
 
-            self.column = nextSquare[1]
+            self.column = nextSquare[1]    
     
     def attack(self, target, damage):
         # target.health - damage
@@ -74,7 +78,7 @@ class Agent:
 #--------------------------------------------------------------------------------------------------------------
 class John(Agent):
     def __init__(self):
-        super().__init__("John", 1, 1, "yellow", 100, "WANDER")
+        super().__init__("John", 1, 1, "yellow", 100, "GO_TO_SAFETY")
         self.danger_distance = 10
         self.previous_square = None 
 
@@ -84,8 +88,8 @@ class John(Agent):
             self.state = "FLEE"
             self.flee(threat)
         else:
-            self.state = "WANDER"
-            self.move_randomly()
+            self.state = "GO_TO_SAFETY"
+            self.go_to(SAFE_ROW, SAFE_COLUMN)
 
     def score_move(self, row_change, column_change, threat):
         new_row = self.row + row_change

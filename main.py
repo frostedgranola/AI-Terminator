@@ -3,6 +3,7 @@ from enviroment import CITY_MAP
 from simulation import get_result
 from display import CELL_SIZE, draw_city, draw_agent
 from agents import John, T800, T1000
+from simulation import get_result, place_agents
 
 print("AI Terminator simulation starting...")
 
@@ -11,6 +12,7 @@ john = John()
 t800 = T800()
 t1000 = T1000()
 #print(john)
+place_agents(john, t800, t1000)
 
 john.show_status()
 t800.show_status()

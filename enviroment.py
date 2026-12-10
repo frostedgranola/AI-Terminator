@@ -44,6 +44,8 @@ CITY_MAP = [
     "....................................SSS",   # finish is down here in the corner
 ]
 
+SAFE_ROW = 37
+SAFE_COLUMN = 37
 
 #print(len(CITY_MAP), len(CITY_MAP[0]))
 
